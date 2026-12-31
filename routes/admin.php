@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\RatePlanController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\RoomImageController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SpecialOfferController;
 use App\Http\Controllers\Admin\TestimonialController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +38,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('activities', ActivityController::class)->except(['show']);
 
         Route::resource('events', EventController::class)->except(['show']);
+
+        Route::resource('special-offers', SpecialOfferController::class)->except(['show']);
 
         Route::resource('dining', DiningVenueController::class)->only(['edit', 'destroy']);
 

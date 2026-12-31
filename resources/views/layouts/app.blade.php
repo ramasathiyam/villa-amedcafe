@@ -22,5 +22,7 @@
     <div data-reveal="fade">
         <x-footer />
     </div>
+
+    <x-offer-popup />
 </body>
 </html>

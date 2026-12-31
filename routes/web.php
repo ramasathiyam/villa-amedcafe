@@ -9,6 +9,7 @@ Route::get('/room', [PageController::class, 'room'])->name('room');
 Route::get('/room/{room}', [PageController::class, 'roomDetail'])->name('room.detail');
 Route::get('/activity', [PageController::class, 'activity'])->name('activity');
 Route::get('/spa', [PageController::class, 'spa'])->name('spa');
+Route::get('/special-offers', [PageController::class, 'specialOffers'])->name('special-offers');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/dining/resto-amed-cafe', [PageController::class, 'restoAmedCafe'])->name('dining.resto-amed-cafe');
 Route::get('/dining/barak-rooftop-and-bar', [PageController::class, 'barakRooftopAndBar'])->name('dining.barak-rooftop-and-bar');

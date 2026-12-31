@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\RatePlan;
 use App\Models\Room;
 use App\Models\Setting;
+use App\Models\SpecialOffer;
 use App\Models\Testimonial;
 use App\Services\AvailabilityService;
 use App\Services\BookingCart;
@@ -341,6 +342,17 @@ class PageController extends Controller
     {
         return view('spa.index', [
             'page' => Page::where('slug', 'spa')->firstOrFail(),
+        ]);
+    }
+
+    /**
+     * Database-driven, see SpecialOffer::scopeVisible(). Clicking a card shows its whole
+     * poster full-screen.
+     */
+    public function specialOffers(): View
+    {
+        return view('special-offers.index', [
+            'offers' => SpecialOffer::visible()->get(),
         ]);
     }
 

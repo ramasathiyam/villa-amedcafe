@@ -32,6 +32,7 @@
                 <li><a href="{{ route('admin.rooms.index') }}" class="admin-nav-link @if($active === 'rooms') is-active @endif">Rooms</a></li>
                 <li><a href="{{ route('admin.activities.index') }}" class="admin-nav-link @if($active === 'activities') is-active @endif">Activities</a></li>
                 <li><a href="{{ route('admin.events.index') }}" class="admin-nav-link @if($active === 'events') is-active @endif">Events</a></li>
+                <li><a href="{{ route('admin.special-offers.index') }}" class="admin-nav-link @if($active === 'special-offers') is-active @endif">Special Offers</a></li>
                 <li class="admin-nav-group-item">
                     <details class="admin-nav-group" @if($active === 'dining') open @endif>
                         <summary class="admin-nav-link admin-nav-parent @if($active === 'dining') is-active @endif">Dining</summary>

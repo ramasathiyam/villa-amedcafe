@@ -271,10 +271,160 @@ function initHeroSlider() {
   });
 }
 
+// Special Offers poster slider in a native <dialog> (components/sections/offer-slider),
+// used as the welcome popup (data-offer-auto-open, shown once per browser session). Can
+// also be opened at a given slide by any [data-offer-open="{dialog id}"][data-offer-index="{n}"]
+// button. Touch swipe comes from
+// native scroll-snap; mouse drag, arrows, dots and Left/Right keys are added here.
+const OFFER_POPUP_SEEN_KEY = "offerPopupSeen";
+
+function initOfferSliders() {
+  document.querySelectorAll("[data-offer-slider]").forEach((dialog) => {
+    const track = dialog.querySelector("[data-offer-track]");
+    if (!track || typeof dialog.showModal !== "function") return;
+
+    const slides = Array.from(track.children);
+    const dots = Array.from(dialog.querySelectorAll("[data-offer-dot]"));
+    const prevBtn = dialog.querySelector('[data-offer-arrow="prev"]');
+    const nextBtn = dialog.querySelector('[data-offer-arrow="next"]');
+    let index = 0;
+
+    function setActive(newIndex) {
+      index = Math.max(0, Math.min(slides.length - 1, newIndex));
+      dots.forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === index);
+        dot.setAttribute("aria-current", i === index ? "true" : "false");
+      });
+      if (prevBtn) prevBtn.disabled = index === 0;
+      if (nextBtn) nextBtn.disabled = index === slides.length - 1;
+    }
+
+    function goTo(newIndex, behavior = "smooth") {
+      const clamped = Math.max(0, Math.min(slides.length - 1, newIndex));
+      track.scrollTo({ left: clamped * track.clientWidth, behavior });
+      setActive(clamped);
+    }
+
+    function open(startIndex = 0) {
+      dialog.showModal();
+      document.body.style.overflow = "hidden";
+      // Layout only exists once the dialog is open, so jump after showModal().
+      requestAnimationFrame(() => goTo(startIndex, "instant"));
+    }
+
+    dialog.addEventListener("close", () => {
+      document.body.style.overflow = "";
+    });
+
+    let frame = 0;
+    track.addEventListener(
+      "scroll",
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          if (track.clientWidth > 0) setActive(Math.round(track.scrollLeft / track.clientWidth));
+        });
+      },
+      { passive: true }
+    );
+
+    // Mouse drag (touch already scrolls natively).
+    let dragging = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    track.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse") return;
+      dragging = true;
+      startX = event.clientX;
+      startScrollLeft = track.scrollLeft;
+      track.classList.add("is-dragging");
+      track.setPointerCapture(event.pointerId);
+    });
+    track.addEventListener("pointermove", (event) => {
+      if (dragging) track.scrollLeft = startScrollLeft - (event.clientX - startX);
+    });
+    function endDrag(event) {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove("is-dragging");
+      const moved = startScrollLeft - track.scrollLeft;
+      const threshold = track.clientWidth * 0.15;
+      const startIndex = Math.round(startScrollLeft / track.clientWidth);
+      goTo(moved < -threshold ? startIndex + 1 : moved > threshold ? startIndex - 1 : startIndex);
+      try {
+        track.releasePointerCapture(event.pointerId);
+      } catch {
+        // pointer already released
+      }
+    }
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
+
+    prevBtn?.addEventListener("click", () => goTo(index - 1));
+    nextBtn?.addEventListener("click", () => goTo(index + 1));
+    dots.forEach((dot, i) => dot.addEventListener("click", () => goTo(i)));
+    dialog.querySelectorAll("[data-offer-close]").forEach((btn) => btn.addEventListener("click", () => dialog.close()));
+
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") goTo(index - 1);
+      if (event.key === "ArrowRight") goTo(index + 1);
+    });
+
+    // Click on the backdrop (outside the poster and its controls) closes it.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    document.querySelectorAll(`[data-offer-open="${dialog.id}"]`).forEach((trigger) => {
+      trigger.addEventListener("click", () => open(Number(trigger.getAttribute("data-offer-index")) || 0));
+    });
+
+    setActive(0);
+
+    if (dialog.hasAttribute("data-offer-auto-open")) {
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(OFFER_POPUP_SEEN_KEY) === "1";
+        sessionStorage.setItem(OFFER_POPUP_SEEN_KEY, "1");
+      } catch {
+        // storage blocked: still show it, just not remembered
+      }
+      if (!seen) setTimeout(() => open(0), 600);
+    }
+  });
+}
+
+// /special-offers: clicking a card shows its whole poster full-screen (one image, no
+// slider). Closes with the X button, Esc, or a click anywhere outside the poster.
+function initOfferViewer() {
+  const viewer = document.querySelector("[data-offer-viewer]");
+  const image = viewer?.querySelector("[data-offer-viewer-image]");
+  if (!viewer || !image || typeof viewer.showModal !== "function") return;
+
+  document.querySelectorAll("[data-offer-view]").forEach((card) => {
+    card.addEventListener("click", () => {
+      image.src = card.getAttribute("data-offer-view");
+      image.alt = card.getAttribute("data-offer-view-alt") || "";
+      viewer.showModal();
+      document.body.style.overflow = "hidden";
+    });
+  });
+
+  viewer.querySelector("[data-offer-viewer-close]")?.addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", (event) => {
+    if (event.target !== image) viewer.close();
+  });
+  viewer.addEventListener("close", () => {
+    document.body.style.overflow = "";
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initReveal();
   initMobileMenu();
   initNavDropdowns();
   initCardGrids();
   initHeroSlider();
+  initOfferSliders();
+  initOfferViewer();
 });

@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
             PageSeeder::class,
             BannerSeeder::class,
             EventSeeder::class,
+            SpecialOfferSeeder::class,
         ]);
     }
 }
